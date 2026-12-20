@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>집중 타임 트래커</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-2: #f4f4f5;
+      --text: #18181b;
+      --text-secondary: #52525b;
+      --muted: #71717a;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --accent: #dc2626;
+      --accent-dark: #b91c1c;
+      --accent-soft: #fef2f2;
+      --accent-border: #fecaca;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+      --nav-h: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: calc(var(--nav-h) + 28px + env(safe-area-inset-bottom));
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 250, 250, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      margin: 0 -16px 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .topbar-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .topbar-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Night Sky Constellation Card */
+    .sky-card {
+      background: linear-gradient(160deg, #0b0d14 0%, #121520 55%, #181a24 100%);
+      border: 1px solid #262936;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      color: #f4f4f5;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 8px 24px rgba(11, 13, 20, 0.22);
+    }
+
+    .sky-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sky-title {
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #fff;
+    }
+
+    .sky-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+    }
+
+    .sky-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sky-toggle {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      padding: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sky-toggle button {
+      border: none;
+      background: transparent;
+      color: #a1a1aa;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s;
+    }
+
+    .sky-toggle button.active {
+      background: #ffffff;
+      color: #18181b;
+    }
+
+    .sky-expand-btn {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e4e4e7;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .sky-expand-btn:hover {
+      border-color: #ef4444;
+      color: #fff;
+    }
+
+    .sky-svg-wrap {
+      width: 100%;
+      border-radius: 12px;
+      background: radial-gradient(ellipse at 50% 30%, rgba(220, 38, 38, 0.08), transparent 65%),
+                  linear-gradient(180deg, #0b0d14 0%, #141722 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .sky-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .sky-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 9px;
+      font-size: 12px;
+      color: #a1a1aa;
+    }
+
+    .sky-footer strong {
+      color: #fff;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 0.9; }
+    }
+
+    @keyframes redPulse {
+      0%, 100% { r: 6.5px; opacity: 0.55; }
+      50% { r: 11px; opacity: 0.18; }
+    }
+
+    .twinkle {
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+
+    .newest-halo {
+      animation: redPulse 1.8s ease-in-out infinite;
+    }
+
+    /* Confetti canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    /* Metrics */
+    .metrics-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-num {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .metric-num.red { color: var(--accent); }
+    .metric-num small {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .metric-foot {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #18181b;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.red { background: var(--accent); }
+
+    /* Subject Tags */
+    .tag-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tag-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s;
+    }
+
+    .tag-btn.active {
+      background: #18181b;
+      border-color: #18181b;
+      color: #fff;
+    }
+
+    /* Big One-Tap Button */
+    .btn-stamp-big {
+      width: 100%;
+      padding: 18px 16px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.28);
+      transition: background 0.14s, transform 0.1s;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .btn-stamp-big:hover { background: var(--accent-dark); }
+    .btn-stamp-big:active { transform: scale(0.985); }
+    .btn-stamp-big span {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.88;
+    }
+
+    .sub-stamp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.6fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s;
+      font-family: inherit;
+    }
+
+    .btn:hover { border-color: var(--text); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+    .btn-dark { background: #18181b; border-color: #18181b; color: #fff; }
+    .btn-danger { background: #fff; border-color: var(--accent-border); color: var(--accent); }
+    .btn-danger:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    .input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    /* Log list */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .log-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+      flex-wrap: wrap;
+    }
+
+    .subj-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #18181b;
+      color: #fff;
+    }
+
+    .log-val {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .log-memo {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 22px 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Calendar */
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px;
+      font-family: inherit;
+    }
+
+    .cal-cell.lvl-1 { background: #e4e4e7; border-color: #d4d4d8; color: #27272a; }
+    .cal-cell.lvl-2 { background: #a1a1aa; border-color: #71717a; color: #fff; }
+    .cal-cell.lvl-3 { background: #f87171; border-color: #ef4444; color: #fff; }
+    .cal-cell.lvl-4 { background: #dc2626; border-color: #b91c1c; color: #fff; }
+    .cal-cell.selected { box-shadow: 0 0 0 2px #18181b; }
+    .cal-cell.today { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .cal-cell small { font-size: 9px; font-weight: 600; opacity: 0.9; line-height: 1; margin-top: 1px; }
+
+    .baseline-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    /* 7-day stepped goal line chart */
+    .chart-box {
+      position: relative;
+      height: 170px;
+      margin-top: 8px;
+    }
+
+    .chart-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Subject Breakdown */
+    .breakdown-row {
+      margin-bottom: 10px;
+    }
+
+    .breakdown-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    /* Badges */
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .badge-item {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0.5;
+    }
+
+    .badge-item.unlocked {
+      opacity: 1;
+      background: var(--surface);
+      border-color: var(--accent-border);
+    }
+
+    .badge-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #e4e4e7;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .badge-item.unlocked .badge-icon {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .badge-name { font-size: 13px; font-weight: 700; }
+    .badge-desc { font-size: 11px; color: var(--muted); }
+    .badge-date { font-size: 10px; color: var(--accent); font-weight: 600; margin-top: 2px; }
+
+    /* Constellation Legend */
+    .const-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .const-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #e4e4e7;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .const-chip.done {
+      border-color: rgba(220, 38, 38, 0.65);
+      background: rgba(220, 38, 38, 0.14);
+      color: #fff;
+    }
+
+    /* Settings */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .setting-label { font-size: 14px; font-weight: 600; }
+    .setting-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 120px;
+    }
+    .setting-input-wrap input { text-align: right; font-weight: 700; padding: 7px 10px; }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 560px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .nav-btn.active { color: var(--accent); font-weight: 800; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(11, 13, 20, 0.68);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal.dark {
+      background: linear-gradient(160deg, #0b0d14 0%, #181a24 100%);
+      border-color: #262936;
+      color: #fff;
+      max-width: 520px;
+    }
+
+    .modal h3 { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    .modal p { font-size: 13px; color: var(--text-secondary); margin-bottom: 14px; line-height: 1.55; }
+    .modal.dark p { color: #a1a1aa; }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin: 10px 0 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + 18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: #18181b;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 150;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .text-muted { color: var(--muted); font-size: 12px; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app">
+    <header class="topbar">
+      <div id="topbarTitle" class="topbar-title">집중 타임 트래커</div>
+      <div class="row">
+        <span id="topbarBadge" class="topbar-badge">1타임 50분</span>
+        <a href="../" class="icon-btn" title="학습 허브로 이동" aria-label="학습 허브로 이동">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </a>
+      </div>
+    </header>
+
+    <main id="mainContent"></main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="하단 메뉴">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-nav="home" onclick="goTab('home')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path></svg>
+        <span>홈</span>
+      </button>
+      <button class="nav-btn" data-nav="calendar" onclick="goTab('calendar')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <span>캘린더</span>
+      </button>
+      <button class="nav-btn" data-nav="stats" onclick="goTab('stats')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        <span>통계</span>
+      </button>
+      <button class="nav-btn" data-nav="settings" onclick="goTab('settings')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <span>설정</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="modalRoot"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = 'cpla_focus_tracker_v1';
+    const SUBJECTS = ['노동법1', '노동법2', '인사관리', '행정쟁송법', '민사소송법', '기타'];
+
+    // 6 Constellations (5-9 stars each, total 42 stars) in viewBox 0 0 480 260
+    const CONSTELLATIONS = [
+      {
+        id: 'big_dipper',
+        name: '북두칠성',
+        labelPos: [76, 22],
+        stars: [[36, 48], [62, 42], [86, 52], [112, 60], [118, 90], [150, 88], [156, 58]],
+        edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]]
+      },
+      {
+        id: 'cassiopeia',
+        name: '카시오페이아자리',
+        labelPos: [242, 22],
+        stars: [[202, 54], [220, 76], [242, 48], [262, 74], [282, 44]],
+        edges: [[0,1],[1,2],[2,3],[3,4]]
+      },
+      {
+        id: 'lyra',
+        name: '거문고자리',
+        labelPos: [396, 22],
+        stars: [[364, 42], [386, 56], [412, 52], [420, 82], [392, 92], [386, 70]],
+        edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,1]]
+      },
+      {
+        id: 'cygnus',
+        name: '백조자리',
+        labelPos: [84, 134],
+        stars: [[84, 148], [84, 178], [84, 212], [84, 236], [44, 184], [124, 180], [108, 162]],
+        edges: [[0,1],[1,2],[2,3],[4,1],[1,5],[1,6]]
+      },
+      {
+        id: 'orion',
+        name: '오리온자리',
+        labelPos: [242, 134],
+        stars: [[210, 150], [274, 148], [226, 186], [242, 184], [258, 182], [214, 224], [268, 226], [242, 138]],
+        edges: [[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6],[5,6],[0,7],[1,7]]
+      },
+      {
+        id: 'leo',
+        name: '사자자리',
+        labelPos: [398, 134],
+        stars: [[348, 220], [362, 190], [384, 176], [396, 152], [418, 146], [426, 166], [410, 194], [442, 212], [402, 222]],
+        edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,2],[6,7],[7,8],[8,0]]
+      }
+    ];
+    const TOTAL_STARS = CONSTELLATIONS.reduce((s, c) => s + c.stars.length, 0);
+
+    // Deterministic background stars
+    const BG_STARS = (() => {
+      const arr = [];
+      let seed = 4219;
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+      for (let i = 0; i < 64; i++) {
+        arr.push({
+          x: (rand() * 480).toFixed(1),
+          y: (rand() * 260).toFixed(1),
+          r: (0.6 + rand() * 1.1).toFixed(2),
+          delay: (rand() * 3.5).toFixed(2),
+          dur: (2.2 + rand() * 2.8).toFixed(2)
+        });
+      }
+      return arr;
+    })();
+
+    const BADGE_DEFS = [
+      { id: 'first_block', icon: '✦', name: '첫 타임', desc: '첫 집중 타임 기록' },
+      { id: 'goal_day',    icon: '🎯', name: '일일 목표 달성', desc: '하루 목표 타임 달성' },
+      { id: 'streak_3',    icon: '🔥', name: '3일 연속', desc: '연속 3일 집중 달성' },
+      { id: 'streak_7',    icon: '⚡', name: '7일 연속', desc: '연속 7일 집중 달성' },
+      { id: 'const_1',     icon: '⭐', name: '첫 별자리 완성', desc: '별자리 1개 밝히기 완료' },
+      { id: 'blocks_20',   icon: '🌙', name: '20타임 돌파', desc: '누적 20타임 달성' },
+      { id: 'blocks_50',   icon: '🚀', name: '50타임 돌파', desc: '누적 50타임 달성' },
+      { id: 'const_all',   icon: '👑', name: '밤하늘 완성', desc: '6개 별자리 전체 완성' }
+    ];
+
+    function defaultState() {
+      return {
+        settings: {
+          minutesPerBlock: 50,
+          dailyGoal: 6
+        },
+        logs: [],
+        dailyMeta: {},
+        unlockedBadges: {}
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const base = defaultState();
+        if (parsed && typeof parsed === 'object') {
+          base.settings.minutesPerBlock = Math.max(1, Number(parsed.settings?.minutesPerBlock) || 50);
+          base.settings.dailyGoal = Math.max(0.5, Number(parsed.settings?.dailyGoal) || 6);
+          if (parsed.dailyMeta && typeof parsed.dailyMeta === 'object') {
+            Object.entries(parsed.dailyMeta).forEach(([date, m]) => {
+              if (m && typeof m === 'object') {
+                base.dailyMeta[date] = {
+                  dailyGoal: Math.max(0.5, Number(m.dailyGoal) || base.settings.dailyGoal),
+                  minutesPerBlock: Math.max(1, Number(m.minutesPerBlock) || base.settings.minutesPerBlock)
+                };
+              }
+            });
+          }
+          if (Array.isArray(parsed.logs)) {
+            base.logs = parsed.logs
+              .filter(l => l && l.date && Number(l.blocks) > 0)
+              .map(l => ({
+                id: String(l.id || (Date.now() + '_' + Math.random().toString(36).slice(2, 7))),
+                date: l.date,
+                subject: SUBJECTS.includes(l.subject) ? l.subject : '기타',
+                blocks: Number(l.blocks),
+                minutes: Number(l.minutes) > 0
+                  ? Number(l.minutes)
+                  : Math.round(Number(l.blocks) * (base.dailyMeta[l.date]?.minutesPerBlock || base.settings.minutesPerBlock)),
+                memo: String(l.memo || ''),
+                createdAt: l.createdAt || new Date().toISOString()
+              }));
+          }
+          if (parsed.unlockedBadges && typeof parsed.unlockedBadges === 'object') {
+            base.unlockedBadges = { ...parsed.unlockedBadges };
+          }
+        }
+        return base;
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let ui = {
+      tab: 'home',         // 'home' | 'calendar' | 'stats' | 'settings'
+      selectedSubject: SUBJECTS[0],
+      skyMode: 'all',      // 'all' | 'today'
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      selectedDate: todayStr(),
+      showCustomMins: false
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('저장 공간이 부족합니다.');
+      }
+    }
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function dateToStr(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+    function todayStr() { return dateToStr(new Date()); }
+    function addDays(str, delta) {
+      const [y, m, d] = str.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + delta);
+      return dateToStr(dt);
+    }
+
+    function fmtBlock(n) {
+      const r = Math.round(n * 100) / 100;
+      return Number.isInteger(r) ? String(r) : String(r);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Per-day snapshot helper
+    function getMetaForDate(date) {
+      const snap = state.dailyMeta[date];
+      if (snap) {
+        return {
+          dailyGoal: Number(snap.dailyGoal) || state.settings.dailyGoal,
+          minutesPerBlock: Number(snap.minutesPerBlock) || state.settings.minutesPerBlock,
+          isSnapshot: true
+        };
+      }
+      return {
+        dailyGoal: state.settings.dailyGoal,
+        minutesPerBlock: state.settings.minutesPerBlock,
+        isSnapshot: false
+      };
+    }
+
+    function ensureDailyMeta(date) {
+      if (!state.dailyMeta[date]) {
+        state.dailyMeta[date] = {
+          dailyGoal: state.settings.dailyGoal,
+          minutesPerBlock: state.settings.minutesPerBlock
+        };
+      }
+    }
+
+    function getDayTotals(date) {
+      const dayLogs = state.logs.filter(l => l.date === date);
+      const blocks = dayLogs.reduce((s, l) => s + Number(l.blocks), 0);
+      const minutes = dayLogs.reduce((s, l) => s + Number(l.minutes), 0);
+      return { blocks, minutes, count: dayLogs.length };
+    }
+
+    function getAllDateBlocks() {
+      const map = {};
+      state.logs.forEach(l => {
+        map[l.date] = (map[l.date] || 0) + Number(l.blocks);
+      });
+      return map;
+    }
+
+    function getCompletedConstellationCount(litCount) {
+      let rem = Math.floor(litCount);
+      let done = 0;
+      for (const c of CONSTELLATIONS) {
+        if (rem >= c.stars.length) {
+          done++;
+          rem -= c.stars.length;
+        } else {
+          break;
+        }
+      }
+      return done;
+    }
+
+    function computeStreak(byDate) {
+      const today = todayStr();
+      let cursor = byDate[today] > 0 ? today : addDays(today, -1);
+      if (!(byDate[cursor] > 0)) return 0;
+      let count = 0;
+      while (byDate[cursor] > 0) { count++; cursor = addDays(cursor, -1); }
+      return count;
+    }
+
+    function computeLongestStreak(byDate) {
+      const dates = Object.keys(byDate).filter(d => byDate[d] > 0).sort();
+      if (!dates.length) return 0;
+      let best = 1, cur = 1;
+      for (let i = 1; i < dates.length; i++) {
+        if (addDays(dates[i - 1], 1) === dates[i]) {
+          cur++;
+          if (cur > best) best = cur;
+        } else {
+          cur = 1;
+        }
+      }
+      return best;
+    }
+
+    // Permanent unlocked badges evaluator
+    function evaluateBadges() {
+      const today = todayStr();
+      const totalBlocks = state.logs.reduce((s, l) => s + Number(l.blocks), 0);
+      const byDate = getAllDateBlocks();
+      const longestStreak = computeLongestStreak(byDate);
+      const completedConsts = getCompletedConstellationCount(totalBlocks);
+
+      let anyGoalDay = false;
+      Object.entries(byDate).forEach(([date, blocks]) => {
+        const meta = getMetaForDate(date);
+        if (blocks >= meta.dailyGoal) anyGoalDay = true;
+      });
+
+      const checks = {
+        first_block: totalBlocks > 0,
+        goal_day: anyGoalDay,
+        streak_3: longestStreak >= 3,
+        streak_7: longestStreak >= 7,
+        const_1: completedConsts >= 1,
+        blocks_20: totalBlocks >= 20,
+        blocks_50: totalBlocks >= 50,
+        const_all: completedConsts >= CONSTELLATIONS.length
+      };
+
+      const newly = [];
+      Object.entries(checks).forEach(([id, ok]) => {
+        if (ok && !state.unlockedBadges[id]) {
+          state.unlockedBadges[id] = today;
+          newly.push(id);
+        }
+      });
+      return newly;
+    }
+
+    // Toast & Confetti
+    let toastTimer = null;
+    function showToast(msg, duration = 2300) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#dc2626', '#ef4444', '#ffffff', '#fbbf24', '#a1a1aa'];
+      const particles = Array.from({ length: 72 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 140,
+        y: canvas.height * 0.28,
+        vx: (Math.random() - 0.5) * 10,
+        vy: -4 - Math.random() * 8,
+        size: 4 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 0,
+        maxLife: 70 + Math.random() * 35
+      }));
+
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = 0;
+        particles.forEach(p => {
+          p.life++;
+          if (p.life < p.maxLife) {
+            alive++;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.26;
+            const alpha = 1 - p.life / p.maxLife;
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+          }
+        });
+        ctx.globalAlpha = 1;
+        if (alive > 0) requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(step);
+    }
+
+    // CRUD
+    function addLog({ date, subject, blocks, minutes, memo }) {
+      const d = date || todayStr();
+      const b = Number(blocks);
+      if (!(b > 0)) {
+        showToast('0보다 큰 값을 입력해 주세요.');
+        return;
+      }
+      const prevTotal = state.logs.reduce((s, l) => s + Number(l.blocks), 0);
+      const prevConst = getCompletedConstellationCount(prevTotal);
+
+      // Snapshot per-day meta on first log for that date
+      ensureDailyMeta(d);
+      const meta = getMetaForDate(d);
+      const m = Number(minutes) > 0 ? Math.round(Number(minutes)) : Math.round(b * meta.minutesPerBlock);
+
+      state.logs.push({
+        id: Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        date: d,
+        subject: SUBJECTS.includes(subject) ? subject : '기타',
+        blocks: Math.round(b * 100) / 100,
+        minutes: m,
+        memo: String(memo || '').trim(),
+        createdAt: new Date().toISOString()
+      });
+
+      const newTotal = state.logs.reduce((s, l) => s + Number(l.blocks), 0);
+      const newConst = getCompletedConstellationCount(newTotal);
+      const newBadges = evaluateBadges();
+      saveState();
+
+      if (newConst > prevConst) {
+        const doneName = CONSTELLATIONS[newConst - 1]?.name || '별자리';
+        launchConfetti();
+        showToast(`🌟 ${doneName} 완성! 축하합니다!`, 3200);
+      } else if (newBadges.length > 0) {
+        const bName = BADGE_DEFS.find(x => x.id === newBadges[0])?.name || '배지';
+        showToast(`+${fmtBlock(b)}타임 · 🏅 '${bName}' 배지 획득!`, 2800);
+      } else {
+        showToast(`+${fmtBlock(b)}타임 (${m}분) 기록 완료!`);
+      }
+      render();
+    }
+
+    // Safe updateLog: editing only subject or memo strictly preserves existing blocks & minutes
+    function updateLog(id, updates) {
+      const log = state.logs.find(l => l.id === id);
+      if (!log) return;
+      if (updates.subject !== undefined && SUBJECTS.includes(updates.subject)) {
+        log.subject = updates.subject;
+      }
+      if (updates.memo !== undefined) {
+        log.memo = String(updates.memo).trim();
+      }
+      if (updates.blocks !== undefined && updates.blocks !== null && updates.blocks !== '') {
+        const parsed = Number(updates.blocks);
+        if (parsed > 0 && parsed !== log.blocks) {
+          log.blocks = Math.round(parsed * 100) / 100;
+          const meta = getMetaForDate(log.date);
+          log.minutes = Math.round(log.blocks * meta.minutesPerBlock);
+        }
+      }
+      evaluateBadges();
+      saveState();
+      showToast('기록을 수정했습니다.');
+      render();
+    }
+
+    function deleteLog(id) {
+      state.logs = state.logs.filter(l => l.id !== id);
+      saveState();
+      showToast('기록을 삭제했습니다.');
+      render();
+    }
+
+    function stampQuick(blocks) {
+      const memoEl = document.getElementById('quickMemoInput');
+      const memo = memoEl?.value || '';
+      const meta = getMetaForDate(todayStr());
+      addLog({
+        date: todayStr(),
+        subject: ui.selectedSubject,
+        blocks,
+        minutes: Math.round(blocks * meta.minutesPerBlock),
+        memo
+      });
+    }
+
+    function stampCustomMinutes() {
+      const minEl = document.getElementById('customMinutesInput');
+      const memoEl = document.getElementById('quickMemoInput');
+      const mins = Math.round(Number(minEl?.value));
+      if (!(mins > 0)) {
+        showToast('1분 이상 입력해 주세요.');
+        return;
+      }
+      const meta = getMetaForDate(todayStr());
+      const blocks = Math.round((mins / meta.minutesPerBlock) * 100) / 100;
+      addLog({
+        date: todayStr(),
+        subject: ui.selectedSubject,
+        blocks: Math.max(0.05, blocks),
+        minutes: mins,
+        memo: memoEl?.value || ''
+      });
+      ui.showCustomMins = false;
+    }
+
+    // Night Sky SVG builder
+    function buildSkySvg(litCountRaw) {
+      const litCount = Math.min(TOTAL_STARS, Math.floor(litCountRaw));
+      let starIndex = 0;
+
+      const bgStarsSvg = BG_STARS.map(s =>
+        `<circle cx="${s.x}" cy="${s.y}" r="${s.r}" fill="#e4e4e7" class="twinkle" style="animation-delay:${s.delay}s;animation-duration:${s.dur}s" />`
+      ).join('');
+
+      const constellationsSvg = CONSTELLATIONS.map(c => {
+        const startIdx = starIndex;
+        const localLit = Math.max(0, Math.min(c.stars.length, litCount - startIdx));
+        const completed = localLit >= c.stars.length;
+
+        const edgesSvg = c.edges.map(([a, b]) => {
+          const [x1, y1] = c.stars[a];
+          const [x2, y2] = c.stars[b];
+          const edgeLit = a < localLit && b < localLit;
+          return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${edgeLit ? (completed ? '#ef4444' : 'rgba(255,255,255,0.68)') : 'rgba(255,255,255,0.12)'}" stroke-width="${edgeLit ? 1.5 : 1}" stroke-linecap="round" />`;
+        }).join('');
+
+        const starsSvg = c.stars.map(([cx, cy], i) => {
+          const gIdx = startIdx + i;
+          const isLit = i < localLit;
+          const isNewest = gIdx === litCount - 1 && litCount > 0;
+          let extra = '';
+          if (isNewest) {
+            extra = `<circle cx="${cx}" cy="${cy}" r="8" fill="#dc2626" opacity="0.45" class="newest-halo" />`;
+          }
+          const fill = isNewest ? '#ef4444' : (isLit ? '#ffffff' : 'rgba(255,255,255,0.22)');
+          const r = isNewest ? 3.8 : (isLit ? 2.9 : 2.0);
+          return `${extra}<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" />`;
+        }).join('');
+
+        starIndex += c.stars.length;
+
+        const [lx, ly] = c.labelPos;
+        const labelColor = completed ? '#fca5a5' : (localLit > 0 ? '#e4e4e7' : 'rgba(255,255,255,0.34)');
+        return `
+          <g>
+            ${edgesSvg}
+            ${starsSvg}
+            <text x="${lx}" y="${ly}" text-anchor="middle" fill="${labelColor}" font-size="10.5" font-weight="700" font-family="inherit">${c.name}${completed ? ' ✓' : ''}</text>
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 480 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="나의 밤하늘 별자리">
+          ${bgStarsSvg}
+          ${constellationsSvg}
+        </svg>
+      `;
+    }
+
+    function openSkyModal() {
+      const totalBlocks = state.logs.reduce((s, l) => s + Number(l.blocks), 0);
+      const todayBlocks = getDayTotals(todayStr()).blocks;
+      const lit = ui.skyMode === 'today' ? todayBlocks : totalBlocks;
+      let rem = Math.floor(lit);
+      const chips = CONSTELLATIONS.map(c => {
+        const cur = Math.max(0, Math.min(c.stars.length, rem));
+        rem -= cur;
+        const done = cur >= c.stars.length;
+        return `<div class="const-chip ${done ? 'done' : ''}"><span>${c.name}</span><strong>${cur}/${c.stars.length}</strong></div>`;
+      }).join('');
+
+      document.getElementById('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="closeModal()">
+          <div class="modal dark" onclick="event.stopPropagation()">
+            <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+              <h3 style="margin:0;">나의 밤하늘 (${ui.skyMode === 'today' ? '오늘의 하늘' : '전체 별자리'})</h3>
+              <button class="sky-expand-btn" onclick="closeModal()">닫기</button>
+            </div>
+            <div class="sky-svg-wrap">${buildSkySvg(lit)}</div>
+            <div class="const-grid">${chips}</div>
+            <p style="margin-top:12px;margin-bottom:0;font-size:12px;">1타임이 쌓일 때마다 별 하나가 켜집니다. 가장 최근에 켠 별은 붉은 빛으로 반짝입니다.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function openEditLogModal(id) {
+      const log = state.logs.find(l => l.id === id);
+      if (!log) return;
+      const opts = SUBJECTS.map(s => `<option value="${s}" ${s === log.subject ? 'selected' : ''}>${s}</option>`).join('');
+      document.getElementById('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="closeModal()">
+          <div class="modal" onclick="event.stopPropagation()">
+            <h3>기록 수정 (${escapeHtml(log.date)})</h3>
+            <label class="field-label">과목</label>
+            <select id="editSubject" class="input">${opts}</select>
+            <label class="field-label">타임 수 (변경하지 않으면 기존 ${fmtBlock(log.blocks)}타임 유지)</label>
+            <input id="editBlocks" class="input" type="number" step="0.1" min="0.1" value="${log.blocks}" />
+            <label class="field-label">메모</label>
+            <input id="editMemo" class="input" type="text" value="${escapeHtml(log.memo)}" placeholder="메모 입력" />
+            <div class="modal-actions">
+              <button class="btn" onclick="closeModal()">취소</button>
+              <button class="btn btn-primary" onclick="submitEditLog('${log.id}', ${log.blocks})">저장</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitEditLog(id, originalBlocks) {
+      const subject = document.getElementById('editSubject').value;
+      const memo = document.getElementById('editMemo').value;
+      const rawBlocks = document.getElementById('editBlocks').value;
+      const updates = { subject, memo };
+      // Only pass blocks when user actually changed the numeric value
+      if (rawBlocks !== '' && Number(rawBlocks) !== originalBlocks) {
+        updates.blocks = Number(rawBlocks);
+      }
+      updateLog(id, updates);
+      closeModal();
+    }
+
+    function openAddForDateModal(date) {
+      const meta = getMetaForDate(date);
+      const opts = SUBJECTS.map(s => `<option value="${s}" ${s === ui.selectedSubject ? 'selected' : ''}>${s}</option>`).join('');
+      document.getElementById('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="closeModal()">
+          <div class="modal" onclick="event.stopPropagation()">
+            <h3>${escapeHtml(date)} 기록 추가</h3>
+            <p>이 날짜의 기준: 1타임 ${meta.minutesPerBlock}분 · 목표 ${fmtBlock(meta.dailyGoal)}타임</p>
+            <label class="field-label">과목</label>
+            <select id="addDateSubject" class="input">${opts}</select>
+            <label class="field-label">타임 수</label>
+            <input id="addDateBlocks" class="input" type="number" step="0.5" min="0.1" value="1" />
+            <label class="field-label">메모 (선택)</label>
+            <input id="addDateMemo" class="input" type="text" placeholder="간단 메모" />
+            <div class="modal-actions">
+              <button class="btn" onclick="closeModal()">취소</button>
+              <button class="btn btn-primary" onclick="submitAddForDate('${date}')">추가</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitAddForDate(date) {
+      const subject = document.getElementById('addDateSubject').value;
+      const blocks = Number(document.getElementById('addDateBlocks').value);
+      const memo = document.getElementById('addDateMemo').value;
+      addLog({ date, subject, blocks, memo });
+      closeModal();
+    }
+
+    function openResetModal() {
+      document.getElementById('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="closeModal()">
+          <div class="modal" onclick="event.stopPropagation()">
+            <h3>모든 기록을 초기화할까요?</h3>
+            <p>모든 타임 기록, 날짜별 기준 스냅샷(dailyMeta), 영구 달성 배지가 삭제됩니다. 필요하면 먼저 JSON 백업을 받아두세요.</p>
+            <div class="modal-actions">
+              <button class="btn" onclick="closeModal()">취소</button>
+              <button class="btn btn-primary" onclick="confirmReset()">초기화</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmReset() {
+      state = defaultState();
+      saveState();
+      closeModal();
+      showToast('모든 데이터를 초기화했습니다.');
+      render();
+    }
+
+    function closeModal() {
+      document.getElementById('modalRoot').innerHTML = '';
+    }
+
+    // Navigation & Settings
+    function goTab(tab) {
+      ui.tab = tab;
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function selectSubject(s) {
+      ui.selectedSubject = s;
+      render();
+    }
+
+    function setSkyMode(mode) {
+      ui.skyMode = mode;
+      render();
+    }
+
+    function changeMonth(delta) {
+      ui.calMonth += delta;
+      if (ui.calMonth < 0) { ui.calMonth = 11; ui.calYear--; }
+      if (ui.calMonth > 11) { ui.calMonth = 0; ui.calYear++; }
+      render();
+    }
+
+    function selectDate(ds) {
+      ui.selectedDate = ds;
+      render();
+    }
+
+    function saveSettings() {
+      const mpb = Math.round(Number(document.getElementById('settingMpb')?.value));
+      const dg = Number(document.getElementById('settingGoal')?.value);
+      if (!(mpb >= 1) || !(dg >= 0.5)) {
+        showToast('올바른 숫자를 입력해 주세요.');
+        return;
+      }
+      state.settings.minutesPerBlock = mpb;
+      state.settings.dailyGoal = Math.round(dg * 100) / 100;
+      saveState();
+      showToast('설정이 저장되었습니다. (과거 날짜 기준은 유지됩니다)');
+      render();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cpla-focus-backup-${todayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('JSON 백업 파일을 다운로드했습니다.');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.logs)) {
+            throw new Error('Invalid');
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          state = loadState();
+          evaluateBadges();
+          saveState();
+          showToast('백업 데이터를 복원했습니다.');
+          render();
+        } catch (e) {
+          showToast('올바른 JSON 백업 파일이 아닙니다.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // Views
+    function renderHome() {
+      const today = todayStr();
+      const todayMeta = getMetaForDate(today);
+      const todayTot = getDayTotals(today);
+      const totalBlocks = state.logs.reduce((s, l) => s + Number(l.blocks), 0);
+      const byDate = getAllDateBlocks();
+      const streak = computeStreak(byDate);
+      const litStars = ui.skyMode === 'today' ? todayTot.blocks : totalBlocks;
+      const completedConsts = getCompletedConstellationCount(totalBlocks);
+      const goalPct = Math.min(100, Math.round((todayTot.blocks / Math.max(0.5, todayMeta.dailyGoal)) * 100));
+      const todayDone = todayTot.blocks >= todayMeta.dailyGoal;
+
+      const tagsHtml = SUBJECTS.map(s =>
+        `<button class="tag-btn ${s === ui.selectedSubject ? 'active' : ''}" onclick="selectSubject('${s}')">${s}</button>`
+      ).join('');
+
+      const todayLogs = state.logs
+        .filter(l => l.date === today)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+      const todayLogsHtml = todayLogs.length === 0
+        ? `<div class="empty-state">오늘의 첫 집중 타임을 찍어 밤하늘의 별을 밝혀보세요.</div>`
+        : `<div class="log-list">${todayLogs.map(l => `
+            <div class="log-item">
+              <div>
+                <div class="log-head">
+                  <span class="subj-chip">${escapeHtml(l.subject)}</span>
+                  <span class="log-val">+${fmtBlock(l.blocks)}타임 (${l.minutes}분)</span>
+                </div>
+                ${l.memo ? `<div class="log-memo">${escapeHtml(l.memo)}</div>` : ''}
+              </div>
+              <div class="row" style="gap:4px;">
+                <button class="btn btn-sm" onclick="openEditLogModal('${l.id}')">수정</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteLog('${l.id}')">삭제</button>
+              </div>
+            </div>
+          `).join('')}</div>`;
+
+      return `
+        <section class="sky-card">
+          <div class="sky-top">
+            <div class="sky-title"><span class="sky-dot"></span>나의 밤하늘</div>
+            <div class="sky-controls">
+              <div class="sky-toggle">
+                <button class="${ui.skyMode === 'all' ? 'active' : ''}" onclick="setSkyMode('all')">전체 별자리</button>
+                <button class="${ui.skyMode === 'today' ? 'active' : ''}" onclick="setSkyMode('today')">오늘의 하늘</button>
+              </div>
+              <button class="sky-expand-btn" onclick="openSkyModal()">크게 보기</button>
+            </div>
+          </div>
+          <div class="sky-svg-wrap">${buildSkySvg(litStars)}</div>
+          <div class="sky-footer">
+            <span>${ui.skyMode === 'today' ? `오늘 별 <strong>${Math.floor(todayTot.blocks)}</strong>개` : `누적 별 <strong>${Math.min(TOTAL_STARS, Math.floor(totalBlocks))}</strong> / ${TOTAL_STARS}개`}</span>
+            <span>완성 별자리 <strong>${completedConsts}</strong> / ${CONSTELLATIONS.length}</span>
+          </div>
+        </section>
+
+        <section class="metrics-2">
+          <div class="metric-card">
+            <div class="metric-label">오늘의 집중 타임</div>
+            <div class="metric-num ${todayDone ? 'red' : ''}">${fmtBlock(todayTot.blocks)}<small>/ ${fmtBlock(todayMeta.dailyGoal)}타임</small></div>
+            <div class="progress-track mt-8">
+              <div class="progress-fill ${todayDone ? 'red' : ''}" style="width:${goalPct}%"></div>
+            </div>
+            <div class="metric-foot">${todayTot.minutes}분 집중 · ${goalPct}%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">연속 집중 스트릭</div>
+            <div class="metric-num ${streak >= 3 ? 'red' : ''}">${streak}<small>일</small></div>
+            <div class="metric-foot">누적 ${fmtBlock(totalBlocks)}타임</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">과목 선택 & 타임 찍기</div>
+            <span class="card-sub">외부 타이머 종료 후 탭</span>
+          </div>
+          <div class="tag-grid">${tagsHtml}</div>
+          <button class="btn-stamp-big" onclick="stampQuick(1)">
+            +1 타임 찍기
+            <span>${ui.selectedSubject} · ${todayMeta.minutesPerBlock}분</span>
+          </button>
+          <div class="sub-stamp-grid">
+            <button class="btn" onclick="stampQuick(0.5)">+0.5 타임</button>
+            <button class="btn" onclick="stampQuick(2)">+2 타임</button>
+            <button class="btn" onclick="ui.showCustomMins=!ui.showCustomMins;render()">직접 분 입력</button>
+          </div>
+          ${ui.showCustomMins ? `
+            <div class="row mt-8">
+              <input id="customMinutesInput" class="input" type="number" min="1" placeholder="집중한 분 (예: 35)" />
+              <button class="btn btn-dark" onclick="stampCustomMinutes()">기록</button>
+            </div>
+          ` : ''}
+          <input id="quickMemoInput" class="input mt-8" type="text" placeholder="간단 메모 (선택사항, 예: 구속력 판례 암기)" />
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">오늘의 기록</div>
+            <span class="card-sub">${todayLogs.length}건</span>
+          </div>
+          ${todayLogsHtml}
+        </section>
+      `;
+    }
+
+    function renderCalendar() {
+      const y = ui.calYear;
+      const m = ui.calMonth;
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const today = todayStr();
+      const byDate = getAllDateBlocks();
+
+      const cells = [];
+      for (let i = 0; i < firstDay; i++) cells.push('<div></div>');
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${y}-${pad(m + 1)}-${pad(d)}`;
+        const val = byDate[ds] || 0;
+        const meta = getMetaForDate(ds);
+        const ratio = val / Math.max(0.5, meta.dailyGoal);
+        let lvl = 0;
+        if (val > 0) {
+          if (ratio >= 1) lvl = 4;
+          else if (ratio >= 0.65) lvl = 3;
+          else if (ratio >= 0.35) lvl = 2;
+          else lvl = 1;
+        }
+        cells.push(`
+          <button class="cal-cell lvl-${lvl} ${ds === ui.selectedDate ? 'selected' : ''} ${ds === today ? 'today' : ''}" onclick="selectDate('${ds}')">
+            <span>${d}</span>
+            ${val > 0 ? `<small>${fmtBlock(val)}</small>` : ''}
+          </button>
+        `);
+      }
+
+      const selDate = ui.selectedDate;
+      const selMeta = getMetaForDate(selDate);
+      const selTot = getDayTotals(selDate);
+      const selPct = Math.round((selTot.blocks / Math.max(0.5, selMeta.dailyGoal)) * 100);
+      const selLogs = state.logs
+        .filter(l => l.date === selDate)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+      const logsHtml = selLogs.length === 0
+        ? `<div class="empty-state">이 날짜에 기록된 집중 타임이 없습니다.</div>`
+        : `<div class="log-list">${selLogs.map(l => `
+            <div class="log-item">
+              <div>
+                <div class="log-head">
+                  <span class="subj-chip">${escapeHtml(l.subject)}</span>
+                  <span class="log-val">${fmtBlock(l.blocks)}타임 (${l.minutes}분)</span>
+                </div>
+                ${l.memo ? `<div class="log-memo">${escapeHtml(l.memo)}</div>` : ''}
+              </div>
+              <div class="row" style="gap:4px;">
+                <button class="btn btn-sm" onclick="openEditLogModal('${l.id}')">수정</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteLog('${l.id}')">삭제</button>
+              </div>
+            </div>
+          `).join('')}</div>`;
+
+      return `
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">월간 집중 캘린더</div>
+            <div class="row">
+              <button class="btn btn-sm" onclick="changeMonth(-1)">‹</button>
+              <strong style="font-size:13px;min-width:74px;text-align:center;">${y}년 ${m + 1}월</strong>
+              <button class="btn btn-sm" onclick="changeMonth(1)">›</button>
+            </div>
+          </div>
+          <div class="cal-weekdays">
+            <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+          </div>
+          <div class="cal-grid">${cells.join('')}</div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">${escapeHtml(selDate)} 상세 기록</div>
+              <div class="card-sub">총 ${fmtBlock(selTot.blocks)}타임 (${selTot.minutes}분) · 달성률 ${selPct}%</div>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="openAddForDateModal('${selDate}')">+ 추가</button>
+          </div>
+          <div class="baseline-pill">그날 기준: 1타임 ${selMeta.minutesPerBlock}분 · 목표 ${fmtBlock(selMeta.dailyGoal)}타임</div>
+          ${logsHtml}
+        </section>
+      `;
+    }
+
+    function renderStats() {
+      const today = todayStr();
+      const byDate = getAllDateBlocks();
+      const totalBlocks = state.logs.reduce((s, l) => s + Number(l.blocks), 0);
+      const totalMinutes = state.logs.reduce((s, l) => s + Number(l.minutes), 0);
+      const activeDays = Object.keys(byDate).filter(d => byDate[d] > 0).length;
+      const avgBlocks = activeDays > 0 ? (totalBlocks / activeDays) : 0;
+      const longestStreak = computeLongestStreak(byDate);
+
+      // 7-day stepped goal line SVG chart
+      const last7 = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = addDays(today, -i);
+        const meta = getMetaForDate(d);
+        last7.push({
+          date: d,
+          label: d.slice(5).replace('-', '/'),
+          blocks: byDate[d] || 0,
+          goal: meta.dailyGoal
+        });
+      }
+      const maxY = Math.max(2, ...last7.map(x => Math.max(x.blocks, x.goal))) * 1.2;
+      const W = 420, H = 160, padL = 24, padR = 10, padT = 18, padB = 26;
+      const innerW = W - padL - padR;
+      const innerH = H - padT - padB;
+      const stepW = innerW / 7;
+      const yFor = val => padT + innerH - (val / maxY) * innerH;
+
+      let barsSvg = '';
+      let stepPath = '';
+      last7.forEach((x, idx) => {
+        const cx = padL + idx * stepW;
+        const barW = stepW * 0.56;
+        const bx = cx + (stepW - barW) / 2;
+        const by = x.blocks > 0 ? yFor(x.blocks) : padT + innerH - 2;
+        const bh = Math.max(2, padT + innerH - by);
+        const hitGoal = x.blocks >= x.goal && x.blocks > 0;
+        const fill = x.blocks <= 0 ? '#e4e4e7' : (hitGoal ? '#dc2626' : '#27272a');
+        barsSvg += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${fill}" />`;
+        if (x.blocks > 0) {
+          barsSvg += `<text x="${(cx + stepW / 2).toFixed(1)}" y="${(by - 4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${hitGoal ? '#dc2626' : '#52525b'}">${fmtBlock(x.blocks)}</text>`;
+        }
+        barsSvg += `<text x="${(cx + stepW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" font-weight="600" fill="#71717a">${x.label}</text>`;
+
+        const gy = yFor(x.goal).toFixed(1);
+        const x1 = cx.toFixed(1);
+        const x2 = (cx + stepW).toFixed(1);
+        stepPath += (idx === 0 ? `M ${x1} ${gy}` : ` L ${x1} ${gy}`) + ` L ${x2} ${gy}`;
+      });
+
+      const chartSvg = `
+        <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+          <line x1="${padL}" y1="${padT + innerH}" x2="${W - padR}" y2="${padT + innerH}" stroke="#e4e4e7" stroke-width="1" />
+          ${barsSvg}
+          <path d="${stepPath}" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.85" />
+        </svg>
+      `;
+
+      // Subject breakdown
+      const bySubj = {};
+      SUBJECTS.forEach(s => { bySubj[s] = { blocks: 0, minutes: 0 }; });
+      state.logs.forEach(l => {
+        if (!bySubj[l.subject]) bySubj[l.subject] = { blocks: 0, minutes: 0 };
+        bySubj[l.subject].blocks += Number(l.blocks);
+        bySubj[l.subject].minutes += Number(l.minutes);
+      });
+
+      const breakdownHtml = SUBJECTS.map(s => {
+        const val = bySubj[s].blocks;
+        const mins = bySubj[s].minutes;
+        const pct = totalBlocks > 0 ? Math.round((val / totalBlocks) * 100) : 0;
+        return `
+          <div class="breakdown-row">
+            <div class="breakdown-top">
+              <span>${s}</span>
+              <span>${fmtBlock(val)}타임 · ${mins}분 (${pct}%)</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill ${val > 0 ? 'red' : ''}" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const unlockedCount = BADGE_DEFS.filter(b => state.unlockedBadges[b.id]).length;
+      const badgesHtml = BADGE_DEFS.map(b => {
+        const date = state.unlockedBadges[b.id];
+        return `
+          <div class="badge-item ${date ? 'unlocked' : ''}">
+            <div class="badge-icon">${b.icon}</div>
+            <div>
+              <div class="badge-name">${b.name}</div>
+              <div class="badge-desc">${b.desc}</div>
+              ${date ? `<div class="badge-date">${date} 달성</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <section class="metrics-2">
+          <div class="metric-card">
+            <div class="metric-label">누적 집중 타임</div>
+            <div class="metric-num">${fmtBlock(totalBlocks)}<small>타임</small></div>
+            <div class="metric-foot">총 ${Math.floor(totalMinutes / 60)}시간 ${totalMinutes % 60}분</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">일 평균 / 최장 스트릭</div>
+            <div class="metric-num">${fmtBlock(avgBlocks)}<small>타임</small></div>
+            <div class="metric-foot">최장 연속 ${longestStreak}일 · ${activeDays}일 기록</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">최근 7일 집중 추이</div>
+            <span class="card-sub">점선 = 그날 목표 스냅샷</span>
+          </div>
+          <div class="chart-box">${chartSvg}</div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">과목별 집중 비율</div>
+          </div>
+          ${breakdownHtml}
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">영구 달성 배지</div>
+            <span class="card-sub">${unlockedCount} / ${BADGE_DEFS.length}</span>
+          </div>
+          <div class="badge-grid">${badgesHtml}</div>
+          <p class="text-muted mt-8">한 번 획득한 배지는 목표를 올려도 해제되지 않고 영구 유지됩니다.</p>
+        </section>
+      `;
+    }
+
+    function renderSettings() {
+      return `
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">기본 집중 기준 설정</div>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">1타임 시간</span>
+            <div class="setting-input-wrap">
+              <input id="settingMpb" class="input" type="number" min="1" value="${state.settings.minutesPerBlock}" />
+              <span class="text-muted">분</span>
+            </div>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">일일 목표 타임</span>
+            <div class="setting-input-wrap">
+              <input id="settingGoal" class="input" type="number" step="0.5" min="0.5" value="${state.settings.dailyGoal}" />
+              <span class="text-muted">타임</span>
+            </div>
+          </div>
+          <p class="text-muted mt-8">기준을 변경해도 이미 기록된 과거 날짜의 기준 스냅샷(dailyMeta)과 달성률, 잔디 색상은 변하지 않습니다.</p>
+          <button class="btn btn-dark mt-12" style="width:100%;" onclick="saveSettings()">설정 저장</button>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">데이터 백업 및 복원</div>
+          </div>
+          <div class="row">
+            <button class="btn" style="flex:1;" onclick="exportJSON()">JSON 백업 다운로드</button>
+            <label class="btn" style="flex:1;cursor:pointer;">
+              JSON 불러오기
+              <input type="file" accept="application/json,.json" style="display:none;" onchange="importJSON(event)" />
+            </label>
+          </div>
+          <p class="text-muted mt-8">dailyMeta와 영구 배지를 포함한 전체 상태가 JSON에 함께 백업됩니다.</p>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">데이터 초기화</div>
+          </div>
+          <button class="btn btn-danger" style="width:100%;" onclick="openResetModal()">전체 기록 초기화</button>
+        </section>
+      `;
+    }
+
+    function render() {
+      const titleEl = document.getElementById('topbarTitle');
+      const badgeEl = document.getElementById('topbarBadge');
+      const main = document.getElementById('mainContent');
+
+      badgeEl.textContent = `1타임 ${state.settings.minutesPerBlock}분`;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-nav') === ui.tab);
+      });
+
+      if (ui.tab === 'calendar') {
+        titleEl.textContent = '캘린더';
+        main.innerHTML = renderCalendar();
+      } else if (ui.tab === 'stats') {
+        titleEl.textContent = '통계';
+        main.innerHTML = renderStats();
+      } else if (ui.tab === 'settings') {
+        titleEl.textContent = '설정';
+        main.innerHTML = renderSettings();
+      } else {
+        titleEl.textContent = '집중 타임 트래커';
+        main.innerHTML = renderHome();
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>

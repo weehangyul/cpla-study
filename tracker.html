@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>공인노무사 2차 10회독 트래커</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-2: #f4f4f5;
+      --text: #18181b;
+      --text-secondary: #52525b;
+      --muted: #71717a;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --accent: #dc2626;
+      --accent-dark: #b91c1c;
+      --accent-soft: #fef2f2;
+      --accent-border: #fecaca;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+      --nav-h: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: calc(var(--nav-h) + 28px + env(safe-area-inset-bottom));
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 250, 250, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      margin: 0 -16px 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .topbar-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .hero-card {
+      background: #18181b;
+      color: #ffffff;
+      border: none;
+      padding: 20px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .hero-label {
+      font-size: 12px;
+      color: #a1a1aa;
+      margin-bottom: 4px;
+    }
+
+    .hero-value {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .hero-value span {
+      font-size: 16px;
+      font-weight: 600;
+      color: #a1a1aa;
+      margin-left: 4px;
+    }
+
+    .hero-pill {
+      background: rgba(220, 38, 38, 0.2);
+      border: 1px solid rgba(220, 38, 38, 0.45);
+      color: #fca5a5;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hero-card .progress-track {
+      background: rgba(255, 255, 255, 0.14);
+      height: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--text);
+      border-radius: 999px;
+      transition: width 0.28s ease;
+    }
+
+    .progress-fill.red {
+      background: var(--accent);
+    }
+
+    .hero-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 12px;
+      color: #d4d4d8;
+    }
+
+    /* Quick metrics grid */
+    .metrics-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .metrics-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-num {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .metric-num.red {
+      color: var(--accent);
+    }
+
+    .metric-num small {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .metric-foot {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Subject cards on home */
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 18px 2px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .subject-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s, box-shadow 0.15s;
+      box-shadow: var(--shadow);
+      display: block;
+      width: 100%;
+      text-align: left;
+      color: inherit;
+    }
+
+    .subject-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.07);
+    }
+
+    .subject-card:active {
+      transform: scale(0.99);
+    }
+
+    .subj-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .subj-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subj-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subj-pass-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+    }
+
+    .subj-pass-tag.red {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .subj-pct {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .subj-pct.red {
+      color: var(--accent);
+    }
+
+    .subj-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Subject Switcher Pills */
+    .pill-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .pill-scroll::-webkit-scrollbar { display: none; }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .pill.active {
+      background: #18181b;
+      border-color: #18181b;
+      color: #ffffff;
+    }
+
+    /* Quick Log Buttons */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .btn-quick {
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .btn-quick:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-quick:active {
+      transform: scale(0.96);
+    }
+
+    .btn-quick.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-quick.primary:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+      color: #fff;
+    }
+
+    /* Inputs & Buttons */
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.5;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      border-color: var(--text);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .btn-dark {
+      background: #18181b;
+      border-color: #18181b;
+      color: #ffffff;
+    }
+
+    .btn-dark:hover {
+      background: #27272a;
+    }
+
+    .btn-danger {
+      background: #fff;
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .btn-danger:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* 1-10 Pass Stamp Board */
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stamp {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 4px;
+      overflow: hidden;
+    }
+
+    .stamp.selected {
+      box-shadow: 0 0 0 2px #18181b;
+    }
+
+    .stamp-num {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .stamp-sub {
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .stamp-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 4px;
+      background: var(--accent);
+    }
+
+    /* Monotone-to-red progression for completed passes 1..10 */
+    .stamp.done-1  { background: #e4e4e7; border-color: #d4d4d8; color: #18181b; }
+    .stamp.done-2  { background: #d4d4d8; border-color: #a1a1aa; color: #18181b; }
+    .stamp.done-3  { background: #a1a1aa; border-color: #71717a; color: #ffffff; }
+    .stamp.done-4  { background: #71717a; border-color: #52525b; color: #ffffff; }
+    .stamp.done-5  { background: #3f3f46; border-color: #27272a; color: #ffffff; }
+    .stamp.done-6  { background: #18181b; border-color: #18181b; color: #ffffff; }
+    .stamp.done-7  { background: #fecaca; border-color: #f87171; color: #991b1b; }
+    .stamp.done-8  { background: #f87171; border-color: #ef4444; color: #ffffff; }
+    .stamp.done-9  { background: #dc2626; border-color: #b91c1c; color: #ffffff; }
+    .stamp.done-10 { background: #991b1b; border-color: #7f1d1d; color: #ffffff; }
+
+    /* Mini 28-day heatmap */
+    .heatmap-28 {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .hm-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 5px;
+      background: #f4f4f5;
+      border: 1px solid #e4e4e7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .hm-lvl-1 { background: #e4e4e7; border-color: #d4d4d8; color: #27272a; }
+    .hm-lvl-2 { background: #a1a1aa; border-color: #71717a; color: #ffffff; }
+    .hm-lvl-3 { background: #f87171; border-color: #ef4444; color: #ffffff; }
+    .hm-lvl-4 { background: #dc2626; border-color: #b91c1c; color: #ffffff; }
+
+    .hm-cell.today {
+      box-shadow: 0 0 0 2px #18181b;
+    }
+
+    .hm-legend {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .hm-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid #e4e4e7;
+    }
+
+    /* Monthly Calendar Heatmap */
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-empty {
+      aspect-ratio: 1 / 1;
+    }
+
+    /* History list */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .log-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .log-pages {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .log-memo {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Bar chart */
+    .chart-wrap {
+      position: relative;
+      height: 150px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 22px 4px 0;
+      margin-top: 6px;
+    }
+
+    .goal-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1.5px dashed var(--accent);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .goal-line-label {
+      position: absolute;
+      right: 0;
+      top: -16px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--surface);
+      padding: 0 3px;
+    }
+
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      z-index: 1;
+    }
+
+    .bar-val {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      min-height: 14px;
+    }
+
+    .bar-fill {
+      width: 100%;
+      max-width: 32px;
+      border-radius: 6px 6px 2px 2px;
+      background: #27272a;
+      transition: height 0.25s ease;
+      min-height: 3px;
+    }
+
+    .bar-fill.zero {
+      background: #e4e4e7;
+    }
+
+    .bar-fill.goal {
+      background: var(--accent);
+    }
+
+    .bar-day {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Badges */
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .badge-item {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0.52;
+    }
+
+    .badge-item.unlocked {
+      opacity: 1;
+      background: var(--surface);
+      border-color: var(--accent-border);
+    }
+
+    .badge-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #e4e4e7;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .badge-item.unlocked .badge-icon {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .badge-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .badge-desc {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Settings rows */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .setting-label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .setting-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 116px;
+    }
+
+    .setting-input-wrap input {
+      text-align: right;
+      padding: 7px 10px;
+      font-weight: 700;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 560px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: color 0.14s;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(24, 24, 27, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal h3 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+      line-height: 1.55;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + 18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: #18181b;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 90;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .text-muted { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="backBtn" class="icon-btn hidden" aria-label="홈으로 돌아가기" onclick="goTab('home')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <div id="topbarTitle" class="topbar-title">공인노무사 2차 10회독 트래커</div>
+      </div>
+      <div class="row">
+        <span id="topbarBadge" class="topbar-badge">10회독</span>
+        <a href="../" class="icon-btn" title="학습 허브로 이동" aria-label="학습 허브로 이동">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </a>
+      </div>
+    </header>
+
+    <main id="mainContent"></main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="하단 메뉴">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-nav="home" onclick="goTab('home')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path></svg>
+        <span>홈</span>
+      </button>
+      <button class="nav-btn" data-nav="stats" onclick="goTab('stats')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        <span>통계</span>
+      </button>
+      <button class="nav-btn" data-nav="settings" onclick="goTab('settings')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <span>설정</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="modalRoot"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = 'cpla_10pass_tracker_v1';
+    const TARGET_PASSES = 10;
+
+    const SUBJECTS = [
+      { id: 'labor1', name: '노동법1', defaultPages: 350 },
+      { id: 'labor2', name: '노동법2', defaultPages: 300 },
+      { id: 'hrm',    name: '인사관리', defaultPages: 400 },
+      { id: 'admin',  name: '행정쟁송법', defaultPages: 350 },
+      { id: 'civil',  name: '민사소송법', defaultPages: 450 }
+    ];
+
+    function defaultState() {
+      const subjectPages = {};
+      SUBJECTS.forEach(s => { subjectPages[s.id] = s.defaultPages; });
+      return {
+        settings: {
+          dailyGoal: 50,
+          subjectPages
+        },
+        logs: [],
+        passMemos: {}
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const base = defaultState();
+        if (parsed && typeof parsed === 'object') {
+          base.settings.dailyGoal = Math.max(1, Number(parsed.settings?.dailyGoal) || 50);
+          SUBJECTS.forEach(s => {
+            const p = Number(parsed.settings?.subjectPages?.[s.id]);
+            base.settings.subjectPages[s.id] = p > 0 ? p : s.defaultPages;
+          });
+          if (Array.isArray(parsed.logs)) {
+            base.logs = parsed.logs
+              .filter(l => l && l.subjectId && l.date && Number(l.pages) > 0)
+              .map(l => ({
+                id: String(l.id || (Date.now() + '_' + Math.random().toString(36).slice(2, 7))),
+                subjectId: l.subjectId,
+                date: l.date,
+                pages: Number(l.pages),
+                memo: String(l.memo || ''),
+                createdAt: l.createdAt || new Date().toISOString()
+              }));
+          }
+          if (parsed.passMemos && typeof parsed.passMemos === 'object') {
+            base.passMemos = parsed.passMemos;
+          }
+        }
+        return base;
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let ui = {
+      tab: 'home',         // 'home' | 'subject' | 'stats' | 'settings'
+      subjectId: 'labor1',
+      selectedPass: 1,
+      logDate: todayStr(),
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth()
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('저장 공간이 부족합니다.');
+      }
+    }
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function dateToStr(d) {
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function todayStr() {
+      return dateToStr(new Date());
+    }
+
+    function addDays(str, delta) {
+      const [y, m, d] = str.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + delta);
+      return dateToStr(dt);
+    }
+
+    function formatNum(n) {
+      return Math.round(n).toLocaleString('ko-KR');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // Calculations
+    function getSubjectPages(subjectId) {
+      return Math.max(1, Number(state.settings.subjectPages[subjectId]) || 300);
+    }
+
+    function getSubjectTotalRead(subjectId) {
+      return state.logs
+        .filter(l => l.subjectId === subjectId)
+        .reduce((sum, l) => sum + Number(l.pages), 0);
+    }
+
+    function getSubjectStats(subjectId) {
+      const bookPages = getSubjectPages(subjectId);
+      const targetPages = bookPages * TARGET_PASSES;
+      const readPages = getSubjectTotalRead(subjectId);
+      const completedPasses = Math.min(TARGET_PASSES, Math.floor(readPages / bookPages));
+      const pct = targetPages > 0 ? Math.min(100, (readPages / targetPages) * 100) : 0;
+      const todayPages = state.logs
+        .filter(l => l.subjectId === subjectId && l.date === todayStr())
+        .reduce((s, l) => s + Number(l.pages), 0);
+      const currentPass = completedPasses >= TARGET_PASSES ? TARGET_PASSES : completedPasses + 1;
+      const passStart = (currentPass - 1) * bookPages;
+      const currentPassRead = Math.max(0, Math.min(bookPages, readPages - passStart));
+      const currentPassPct = Math.min(100, (currentPassRead / bookPages) * 100);
+
+      // Daily totals for this subject
+      const byDate = {};
+      state.logs.filter(l => l.subjectId === subjectId).forEach(l => {
+        byDate[l.date] = (byDate[l.date] || 0) + Number(l.pages);
+      });
+      const activeDays = Object.keys(byDate).length;
+      const avgPerDay = activeDays > 0 ? Math.round(readPages / activeDays) : 0;
+      const streak = computeStreak(byDate);
+
+      return {
+        bookPages,
+        targetPages,
+        readPages,
+        completedPasses,
+        pct,
+        todayPages,
+        currentPass,
+        currentPassRead,
+        currentPassPct,
+        byDate,
+        activeDays,
+        avgPerDay,
+        streak
+      };
+    }
+
+    function getGlobalByDate() {
+      const byDate = {};
+      state.logs.forEach(l => {
+        byDate[l.date] = (byDate[l.date] || 0) + Number(l.pages);
+      });
+      return byDate;
+    }
+
+    function computeStreak(byDate) {
+      const today = todayStr();
+      let cursor = byDate[today] > 0 ? today : addDays(today, -1);
+      if (!(byDate[cursor] > 0)) return 0;
+      let count = 0;
+      while (byDate[cursor] > 0) {
+        count++;
+        cursor = addDays(cursor, -1);
+      }
+      return count;
+    }
+
+    function computeLongestStreak(byDate) {
+      const dates = Object.keys(byDate).filter(d => byDate[d] > 0).sort();
+      if (!dates.length) return 0;
+      let best = 1, cur = 1;
+      for (let i = 1; i < dates.length; i++) {
+        if (addDays(dates[i - 1], 1) === dates[i]) {
+          cur++;
+          if (cur > best) best = cur;
+        } else {
+          cur = 1;
+        }
+      }
+      return best;
+    }
+
+    function getGlobalSummary() {
+      let totalTarget = 0;
+      let totalRead = 0;
+      let completedPasses = 0;
+      let subjectsAtLeast1 = 0;
+      let anyTenPass = false;
+
+      SUBJECTS.forEach(s => {
+        const st = getSubjectStats(s.id);
+        totalTarget += st.targetPages;
+        totalRead += st.readPages;
+        completedPasses += st.completedPasses;
+        if (st.completedPasses >= 1) subjectsAtLeast1++;
+        if (st.completedPasses >= TARGET_PASSES) anyTenPass = true;
+      });
+
+      const byDate = getGlobalByDate();
+      const todayPages = byDate[todayStr()] || 0;
+      const pct = totalTarget > 0 ? Math.min(100, (totalRead / totalTarget) * 100) : 0;
+      const streak = computeStreak(byDate);
+      const longestStreak = computeLongestStreak(byDate);
+      const activeDays = Object.keys(byDate).filter(d => byDate[d] > 0).length;
+      const avgPerDay = activeDays > 0 ? Math.round(totalRead / activeDays) : 0;
+
+      return {
+        totalTarget,
+        totalRead,
+        pct,
+        completedPasses,
+        totalPasses: SUBJECTS.length * TARGET_PASSES,
+        todayPages,
+        streak,
+        longestStreak,
+        activeDays,
+        avgPerDay,
+        subjectsAtLeast1,
+        anyTenPass,
+        byDate
+      };
+    }
+
+    function heatmapLevel(pages, refGoal) {
+      if (!pages || pages <= 0) return 0;
+      const ratio = pages / Math.max(1, refGoal);
+      if (ratio >= 1) return 4;
+      if (ratio >= 0.65) return 3;
+      if (ratio >= 0.35) return 2;
+      return 1;
+    }
+
+    function computeBadges(summary) {
+      return [
+        { id: 'first', icon: '✦', name: '첫 기록', desc: '첫 페이지 기록 완료', unlocked: summary.totalRead > 0 },
+        { id: 's3', icon: '🔥', name: '3일 연속', desc: '연속 3일 학습 달성', unlocked: summary.longestStreak >= 3 },
+        { id: 's7', icon: '⚡', name: '7일 연속', desc: '연속 7일 학습 달성', unlocked: summary.longestStreak >= 7 },
+        { id: 's30', icon: '🏆', name: '30일 연속', desc: '연속 30일 학습 달성', unlocked: summary.longestStreak >= 30 },
+        { id: 'p500', icon: '📖', name: '500p 돌파', desc: '누적 500페이지 기록', unlocked: summary.totalRead >= 500 },
+        { id: 'p1000', icon: '📚', name: '1,000p 돌파', desc: '누적 1,000페이지 기록', unlocked: summary.totalRead >= 1000 },
+        { id: 'pass1', icon: '🎯', name: '첫 1회독', desc: '아무 과목 1회독 완독', unlocked: summary.completedPasses >= 1 },
+        { id: 'all1', icon: '👑', name: '전과목 1회독', desc: '5과목 모두 1회독 달성', unlocked: summary.subjectsAtLeast1 >= 5 },
+        { id: 'ten1', icon: '🔴', name: '10회독 달성', desc: '과목 하나 10회독 완독', unlocked: summary.anyTenPass },
+        { id: 'all10', icon: '💎', name: '50스탬프 완주', desc: '전과목 10회독 완료', unlocked: summary.completedPasses >= 50 }
+      ];
+    }
+
+    // Actions
+    function goTab(tab) {
+      ui.tab = tab;
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openSubject(subjectId) {
+      ui.subjectId = subjectId;
+      ui.tab = 'subject';
+      const st = getSubjectStats(subjectId);
+      ui.selectedPass = st.currentPass;
+      if (!ui.logDate) ui.logDate = todayStr();
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function addLog(subjectId, pages, date, memo = '') {
+      const p = Math.round(Number(pages));
+      if (!(p > 0)) {
+        showToast('1페이지 이상 입력해 주세요.');
+        return;
+      }
+      const d = date || todayStr();
+      const before = getSubjectStats(subjectId).completedPasses;
+      state.logs.push({
+        id: Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        subjectId,
+        date: d,
+        pages: p,
+        memo: String(memo || '').trim(),
+        createdAt: new Date().toISOString()
+      });
+      saveState();
+      const after = getSubjectStats(subjectId).completedPasses;
+      if (after > before) {
+        showToast(`🎉 ${after}회독 완독을 축하합니다!`);
+        ui.selectedPass = Math.min(TARGET_PASSES, after < TARGET_PASSES ? after + 1 : TARGET_PASSES);
+      } else {
+        showToast(`+${p}p 기록되었습니다.`);
+      }
+      render();
+    }
+
+    function deleteLog(logId) {
+      state.logs = state.logs.filter(l => l.id !== logId);
+      saveState();
+      showToast('기록을 삭제했습니다.');
+      render();
+    }
+
+    function saveSubjectPagesInline(subjectId) {
+      const el = document.getElementById('subjBookPagesInput');
+      if (!el) return;
+      const val = Math.round(Number(el.value));
+      if (!(val >= 1)) {
+        showToast('교재 페이지 수는 1 이상이어야 합니다.');
+        return;
+      }
+      state.settings.subjectPages[subjectId] = val;
+      saveState();
+      showToast(`교재 분량이 ${val}p로 저장되었습니다.`);
+      render();
+    }
+
+    function savePassMemo(subjectId, passNum, text) {
+      if (!state.passMemos[subjectId]) state.passMemos[subjectId] = {};
+      state.passMemos[subjectId][passNum] = text;
+      saveState();
+      showToast(`${passNum}회독 메모를 저장했습니다.`);
+    }
+
+    function selectStamp(passNum) {
+      ui.selectedPass = passNum;
+      render();
+    }
+
+    function saveCustomLog(subjectId) {
+      const input = document.getElementById('customPagesInput');
+      const memoEl = document.getElementById('logMemoInput');
+      const dateEl = document.getElementById('logDateInput');
+      const val = Number(input?.value);
+      const date = dateEl?.value || todayStr();
+      const memo = memoEl?.value || '';
+      ui.logDate = date;
+      addLog(subjectId, val, date, memo);
+    }
+
+    function quickAdd(subjectId, pages) {
+      const dateEl = document.getElementById('logDateInput');
+      const memoEl = document.getElementById('logMemoInput');
+      const date = dateEl?.value || todayStr();
+      ui.logDate = date;
+      addLog(subjectId, pages, date, memoEl?.value || '');
+    }
+
+    function changeMonth(delta) {
+      ui.calMonth += delta;
+      if (ui.calMonth < 0) { ui.calMonth = 11; ui.calYear--; }
+      if (ui.calMonth > 11) { ui.calMonth = 0; ui.calYear++; }
+      render();
+    }
+
+    function saveSettings() {
+      const goalEl = document.getElementById('settingDailyGoal');
+      const g = Math.round(Number(goalEl?.value));
+      if (g >= 1) state.settings.dailyGoal = g;
+      SUBJECTS.forEach(s => {
+        const el = document.getElementById(`settingPage_${s.id}`);
+        const v = Math.round(Number(el?.value));
+        if (v >= 1) state.settings.subjectPages[s.id] = v;
+      });
+      saveState();
+      showToast('설정이 저장되었습니다.');
+      render();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cpla-10pass-backup-${todayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('JSON 백업 파일을 다운로드했습니다.');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.logs)) {
+            throw new Error('Invalid format');
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          state = loadState();
+          showToast('백업 데이터를 복원했습니다.');
+          render();
+        } catch (err) {
+          showToast('올바른 JSON 백업 파일이 아닙니다.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function openResetModal() {
+      const root = document.getElementById('modalRoot');
+      root.innerHTML = `
+        <div class="modal-backdrop" onclick="closeModal(event)">
+          <div class="modal" onclick="event.stopPropagation()">
+            <h3>모든 데이터를 초기화할까요?</h3>
+            <p>기록된 모든 회독 로그, 과목별 회독 메모, 설정이 영구적으로 삭제됩니다. 필요하면 먼저 JSON 백업을 받아두세요.</p>
+            <div class="modal-actions">
+              <button class="btn" onclick="closeModal()">취소</button>
+              <button class="btn btn-primary" onclick="confirmReset()">초기화</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function closeModal() {
+      document.getElementById('modalRoot').innerHTML = '';
+    }
+
+    function confirmReset() {
+      state = defaultState();
+      saveState();
+      closeModal();
+      showToast('모든 데이터를 초기화했습니다.');
+      render();
+    }
+
+    // Views
+    function renderHome() {
+      const sum = getGlobalSummary();
+      const goal = state.settings.dailyGoal;
+      const todayPct = Math.min(100, Math.round((sum.todayPages / Math.max(1, goal)) * 100));
+      const todayDone = sum.todayPages >= goal;
+
+      const subjectCardsHtml = SUBJECTS.map(s => {
+        const st = getSubjectStats(s.id);
+        const isDone = st.completedPasses >= TARGET_PASSES;
+        const tagLabel = isDone ? '10회독 완독' : `${st.currentPass}회독 진행 중`;
+        return `
+          <button class="subject-card" onclick="openSubject('${s.id}')">
+            <div class="subj-top">
+              <div class="subj-name-wrap">
+                <span class="subj-name">${s.name}</span>
+                <span class="subj-pass-tag ${st.completedPasses >= 6 ? 'red' : ''}">${tagLabel}</span>
+              </div>
+              <span class="subj-pct ${isDone ? 'red' : ''}">${st.pct.toFixed(1)}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill ${st.completedPasses >= 1 || st.todayPages > 0 ? 'red' : ''}" style="width:${st.pct.toFixed(1)}%"></div>
+            </div>
+            <div class="subj-bottom">
+              <span>${formatNum(st.readPages)} / ${formatNum(st.targetPages)}p · 교재 ${formatNum(st.bookPages)}p</span>
+              <span>오늘 ${formatNum(st.todayPages)}p · 완료 ${st.completedPasses}/10</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <section class="card hero-card">
+          <div class="hero-top">
+            <div>
+              <div class="hero-label">전체 10회독 진도</div>
+              <div class="hero-value">${sum.pct.toFixed(1)}<span>%</span></div>
+            </div>
+            <div class="hero-pill">완료 ${sum.completedPasses} / ${sum.totalPasses} 스탬프</div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill red" style="width:${sum.pct.toFixed(1)}%"></div>
+          </div>
+          <div class="hero-meta">
+            <span>누적 ${formatNum(sum.totalRead)}p</span>
+            <span>목표 ${formatNum(sum.totalTarget)}p</span>
+          </div>
+        </section>
+
+        <section class="metrics-2">
+          <div class="metric-card">
+            <div class="metric-label">오늘의 학습량</div>
+            <div class="metric-num ${todayDone ? 'red' : ''}">${formatNum(sum.todayPages)}<small>/ ${formatNum(goal)}p</small></div>
+            <div class="progress-track mt-8">
+              <div class="progress-fill ${todayDone ? 'red' : ''}" style="width:${todayPct}%"></div>
+            </div>
+            <div class="metric-foot">${todayDone ? '오늘 목표 달성 완료!' : `목표까지 ${formatNum(goal - sum.todayPages)}p 남음`}</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">연속 학습 스트릭</div>
+            <div class="metric-num ${sum.streak >= 3 ? 'red' : ''}">${sum.streak}<small>일</small></div>
+            <div class="metric-foot">최장 기록 ${sum.longestStreak}일 · 누적 ${sum.activeDays}일</div>
+          </div>
+        </section>
+
+        <div class="section-title">
+          <span>과목별 10회독 보드</span>
+          <span>탭하여 기록</span>
+        </div>
+        ${subjectCardsHtml}
+      `;
+    }
+
+    function renderSubject() {
+      const subj = SUBJECTS.find(s => s.id === ui.subjectId) || SUBJECTS[0];
+      const st = getSubjectStats(subj.id);
+      const selectedPass = Math.max(1, Math.min(TARGET_PASSES, ui.selectedPass || st.currentPass));
+      const memoText = state.passMemos?.[subj.id]?.[selectedPass] || '';
+
+      const switcherHtml = SUBJECTS.map(s => `
+        <button class="pill ${s.id === subj.id ? 'active' : ''}" onclick="openSubject('${s.id}')">${s.name}</button>
+      `).join('');
+
+      // 1~10 stamps
+      const stampsHtml = Array.from({ length: TARGET_PASSES }, (_, idx) => {
+        const n = idx + 1;
+        const passStart = (n - 1) * st.bookPages;
+        const passRead = Math.max(0, Math.min(st.bookPages, st.readPages - passStart));
+        const done = passRead >= st.bookPages;
+        const inProgress = !done && passRead > 0;
+        const pct = Math.round((passRead / st.bookPages) * 100);
+        const cls = done ? `done-${n}` : '';
+        return `
+          <button class="stamp ${cls} ${selectedPass === n ? 'selected' : ''}" onclick="selectStamp(${n})" aria-label="${n}회독">
+            <span class="stamp-num">${n}</span>
+            <span class="stamp-sub">${done ? '완독' : (inProgress ? `${pct}%` : '대기')}</span>
+            ${inProgress ? `<span class="stamp-bar" style="width:${pct}%"></span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      // 28-day heatmap for subject
+      const today = todayStr();
+      const refGoal = Math.max(10, Math.round(state.settings.dailyGoal / 2));
+      const hmCells = [];
+      for (let i = 27; i >= 0; i--) {
+        const d = addDays(today, -i);
+        const val = st.byDate[d] || 0;
+        const lvl = heatmapLevel(val, refGoal);
+        const dayNum = Number(d.slice(8, 10));
+        hmCells.push(`<div class="hm-cell hm-lvl-${lvl} ${d === today ? 'today' : ''}" title="${d}: ${val}p">${dayNum}</div>`);
+      }
+
+      // Subject logs history
+      const logs = state.logs
+        .filter(l => l.subjectId === subj.id)
+        .sort((a, b) => (b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt)));
+
+      const logsHtml = logs.length === 0
+        ? `<div class="empty-state">아직 기록된 학습 로그가 없습니다.<br />위 버튼으로 첫 페이지를 기록해 보세요.</div>`
+        : `<div class="log-list">${logs.map(l => `
+            <div class="log-item">
+              <div>
+                <div class="log-meta">${escapeHtml(l.date)}</div>
+                <div class="log-pages">+${formatNum(l.pages)}p</div>
+                ${l.memo ? `<div class="log-memo">${escapeHtml(l.memo)}</div>` : ''}
+              </div>
+              <button class="btn btn-sm btn-danger" onclick="deleteLog('${l.id}')">삭제</button>
+            </div>
+          `).join('')}</div>`;
+
+      return `
+        <div class="pill-scroll">${switcherHtml}</div>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">${subj.name} 진도 현황</div>
+              <div class="card-sub">누적 ${formatNum(st.readPages)} / ${formatNum(st.targetPages)}p (${st.pct.toFixed(1)}%)</div>
+            </div>
+            <span class="subj-pass-tag ${st.completedPasses >= 6 ? 'red' : ''}">완료 ${st.completedPasses}/10</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill red" style="width:${st.pct.toFixed(1)}%"></div>
+          </div>
+          <div class="row mt-12">
+            <span class="text-muted" style="white-space:nowrap;">교재 총 페이지</span>
+            <input id="subjBookPagesInput" class="input" type="number" min="1" value="${st.bookPages}" style="max-width:110px;text-align:right;font-weight:700;padding:7px 10px;" />
+            <button class="btn btn-sm" onclick="saveSubjectPagesInline('${subj.id}')">수정</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">빠른 페이지 기록</div>
+            <input id="logDateInput" type="date" class="input" value="${escapeHtml(ui.logDate)}" style="width:auto;padding:5px 8px;font-size:12px;" onchange="ui.logDate=this.value" />
+          </div>
+          <div class="quick-grid">
+            <button class="btn-quick" onclick="quickAdd('${subj.id}', 5)">+5p</button>
+            <button class="btn-quick" onclick="quickAdd('${subj.id}', 10)">+10p</button>
+            <button class="btn-quick" onclick="quickAdd('${subj.id}', 20)">+20p</button>
+            <button class="btn-quick" onclick="quickAdd('${subj.id}', 30)">+30p</button>
+            <button class="btn-quick primary" onclick="quickAdd('${subj.id}', 50)">+50p</button>
+          </div>
+          <div class="row">
+            <input id="customPagesInput" class="input" type="number" min="1" placeholder="직접 페이지 입력" />
+            <button class="btn btn-dark" onclick="saveCustomLog('${subj.id}')">기록</button>
+          </div>
+          <input id="logMemoInput" class="input mt-8" type="text" placeholder="간단 메모 (선택사항, 예: 쟁점 1~3 정리)" />
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">1~10회독 스탬프 보드</div>
+            <span class="card-sub">스탬프를 눌러 메모 작성</span>
+          </div>
+          <div class="stamp-grid">${stampsHtml}</div>
+          <div class="card-sub" style="margin-bottom:6px;"><strong>${selectedPass}회독</strong> 회고 메모</div>
+          <textarea id="passMemoText" placeholder="${selectedPass}회독에서 어려웠던 쟁점이나 다음 회독 전략을 적어보세요.">${escapeHtml(memoText)}</textarea>
+          <div class="row mt-8" style="justify-content:flex-end;">
+            <button class="btn btn-sm btn-primary" onclick="savePassMemo('${subj.id}', ${selectedPass}, document.getElementById('passMemoText').value)">메모 저장</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">과목 미니 통계</div>
+            <span class="card-sub">최근 28일 잔디</span>
+          </div>
+          <div class="metrics-3" style="margin-bottom:12px;">
+            <div class="metric-card" style="padding:10px;">
+              <div class="metric-label">일 평균</div>
+              <div class="metric-num" style="font-size:18px;">${formatNum(st.avgPerDay)}<small>p</small></div>
+            </div>
+            <div class="metric-card" style="padding:10px;">
+              <div class="metric-label">스트릭</div>
+              <div class="metric-num ${st.streak >= 3 ? 'red' : ''}" style="font-size:18px;">${st.streak}<small>일</small></div>
+            </div>
+            <div class="metric-card" style="padding:10px;">
+              <div class="metric-label">오늘 기록</div>
+              <div class="metric-num" style="font-size:18px;">${formatNum(st.todayPages)}<small>p</small></div>
+            </div>
+          </div>
+          <div class="heatmap-28">${hmCells.join('')}</div>
+          <div class="hm-legend">
+            <span>적음</span>
+            <span class="hm-swatch" style="background:#f4f4f5"></span>
+            <span class="hm-swatch" style="background:#e4e4e7"></span>
+            <span class="hm-swatch" style="background:#a1a1aa"></span>
+            <span class="hm-swatch" style="background:#f87171"></span>
+            <span class="hm-swatch" style="background:#dc2626"></span>
+            <span>많음</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">학습 기록 히스토리</div>
+            <span class="card-sub">총 ${logs.length}건</span>
+          </div>
+          ${logsHtml}
+        </section>
+      `;
+    }
+
+    function renderStats() {
+      const sum = getGlobalSummary();
+      const goal = state.settings.dailyGoal;
+      const today = todayStr();
+
+      // Monthly heatmap
+      const y = ui.calYear;
+      const m = ui.calMonth;
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const calCells = [];
+      for (let i = 0; i < firstDay; i++) calCells.push('<div class="cal-empty"></div>');
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${y}-${pad(m + 1)}-${pad(d)}`;
+        const val = sum.byDate[ds] || 0;
+        const lvl = heatmapLevel(val, goal);
+        calCells.push(`<div class="hm-cell hm-lvl-${lvl} ${ds === today ? 'today' : ''}" title="${ds}: ${val}p">${d}</div>`);
+      }
+
+      // Last 7 days bar chart
+      const last7 = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = addDays(today, -i);
+        last7.push({ date: d, label: d.slice(5).replace('-', '/'), pages: sum.byDate[d] || 0 });
+      }
+      const maxVal = Math.max(goal * 1.2, ...last7.map(x => x.pages), 10);
+      const goalLineBottom = Math.round((goal / maxVal) * 100);
+
+      const barsHtml = last7.map(x => {
+        const hPct = Math.round((x.pages / maxVal) * 100);
+        const cls = x.pages <= 0 ? 'zero' : (x.pages >= goal ? 'goal' : '');
+        return `
+          <div class="bar-col">
+            <div class="bar-val">${x.pages > 0 ? x.pages : ''}</div>
+            <div class="bar-fill ${cls}" style="height:${x.pages > 0 ? Math.max(4, hPct) : 3}%"></div>
+            <div class="bar-day">${x.label}</div>
+          </div>
+        `;
+      }).join('');
+
+      const badgesHtml = computeBadges(sum).map(b => `
+        <div class="badge-item ${b.unlocked ? 'unlocked' : ''}">
+          <div class="badge-icon">${b.icon}</div>
+          <div>
+            <div class="badge-name">${b.name}</div>
+            <div class="badge-desc">${b.desc}</div>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <section class="metrics-2">
+          <div class="metric-card">
+            <div class="metric-label">총 학습 페이지</div>
+            <div class="metric-num">${formatNum(sum.totalRead)}<small>p</small></div>
+            <div class="metric-foot">완료 스탬프 ${sum.completedPasses}/50</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">누적 학습일</div>
+            <div class="metric-num">${sum.activeDays}<small>일</small></div>
+            <div class="metric-foot">일 평균 ${formatNum(sum.avgPerDay)}p</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">월간 잔디 캘린더</div>
+            <div class="row">
+              <button class="btn btn-sm" onclick="changeMonth(-1)">‹</button>
+              <strong style="font-size:13px;min-width:74px;text-align:center;">${y}년 ${m + 1}월</strong>
+              <button class="btn btn-sm" onclick="changeMonth(1)">›</button>
+            </div>
+          </div>
+          <div class="cal-weekdays">
+            <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+          </div>
+          <div class="cal-grid">${calCells.join('')}</div>
+          <div class="hm-legend">
+            <span>0p</span>
+            <span class="hm-swatch" style="background:#f4f4f5"></span>
+            <span class="hm-swatch" style="background:#e4e4e7"></span>
+            <span class="hm-swatch" style="background:#a1a1aa"></span>
+            <span class="hm-swatch" style="background:#f87171"></span>
+            <span class="hm-swatch" style="background:#dc2626"></span>
+            <span>목표+</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">최근 7일 학습량</div>
+            <span class="card-sub">목표 ${formatNum(goal)}p</span>
+          </div>
+          <div class="chart-wrap">
+            <div class="goal-line" style="bottom:${goalLineBottom}%">
+              <span class="goal-line-label">목표 ${goal}p</span>
+            </div>
+            ${barsHtml}
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">달성 배지</div>
+            <span class="card-sub">${computeBadges(sum).filter(b => b.unlocked).length} / 10</span>
+          </div>
+          <div class="badge-grid">${badgesHtml}</div>
+        </section>
+      `;
+    }
+
+    function renderSettings() {
+      const pageRows = SUBJECTS.map(s => `
+        <div class="setting-row">
+          <span class="setting-label">${s.name}</span>
+          <div class="setting-input-wrap">
+            <input id="settingPage_${s.id}" class="input" type="number" min="1" value="${getSubjectPages(s.id)}" />
+            <span class="text-muted">p</span>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">일일 목표 설정</div>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">하루 목표 페이지</span>
+            <div class="setting-input-wrap">
+              <input id="settingDailyGoal" class="input" type="number" min="1" value="${state.settings.dailyGoal}" />
+              <span class="text-muted">p</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">과목별 교재 총 페이지</div>
+          </div>
+          ${pageRows}
+          <button class="btn btn-dark mt-12" style="width:100%;" onclick="saveSettings()">설정 저장</button>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">데이터 백업 및 복원</div>
+          </div>
+          <div class="row">
+            <button class="btn" style="flex:1;" onclick="exportJSON()">JSON 백업 다운로드</button>
+            <label class="btn" style="flex:1;cursor:pointer;">
+              JSON 불러오기
+              <input type="file" accept="application/json,.json" style="display:none;" onchange="importJSON(event)" />
+            </label>
+          </div>
+          <p class="text-muted mt-8">모든 데이터는 브라우저 localStorage에만 저장됩니다.</p>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">데이터 초기화</div>
+          </div>
+          <button class="btn btn-danger" style="width:100%;" onclick="openResetModal()">전체 기록 초기화</button>
+        </section>
+      `;
+    }
+
+    function render() {
+      const backBtn = document.getElementById('backBtn');
+      const titleEl = document.getElementById('topbarTitle');
+      const badgeEl = document.getElementById('topbarBadge');
+      const main = document.getElementById('mainContent');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const nav = btn.getAttribute('data-nav');
+        btn.classList.toggle('active', nav === ui.tab || (ui.tab === 'subject' && nav === 'home'));
+      });
+
+      if (ui.tab === 'subject') {
+        const subj = SUBJECTS.find(s => s.id === ui.subjectId) || SUBJECTS[0];
+        backBtn.classList.remove('hidden');
+        titleEl.textContent = subj.name;
+        badgeEl.textContent = `${getSubjectStats(subj.id).completedPasses}/10회독`;
+        main.innerHTML = renderSubject();
+      } else if (ui.tab === 'stats') {
+        backBtn.classList.add('hidden');
+        titleEl.textContent = '통계';
+        badgeEl.textContent = '10회독';
+        main.innerHTML = renderStats();
+      } else if (ui.tab === 'settings') {
+        backBtn.classList.add('hidden');
+        titleEl.textContent = '설정';
+        badgeEl.textContent = '10회독';
+        main.innerHTML = renderSettings();
+      } else {
+        backBtn.classList.add('hidden');
+        titleEl.textContent = '공인노무사 2차 10회독 트래커';
+        badgeEl.textContent = '10회독';
+        main.innerHTML = renderHome();
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
